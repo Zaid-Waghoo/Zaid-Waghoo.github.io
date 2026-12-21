@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shared-memory pub/sub · Zaid Waghoo</title>
+  <meta name="claude:search" content="An interactive diagram of publish and subscribe messaging over shared memory. Toggle between sending each reader its own copy of every camera frame and writing frames once into a ring of shared memory slots; change frame size and number of readers to see the data rates. Dark technical style like a developer docs page.">
+  <meta name="description" content="How camera frames move between processes without copying, using a ring of shared memory slots, with an interactive diagram.">
+  <link rel="canonical" href="https://zaid-waghoo.github.io/projects/pub-sub/">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/style.css">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Shared-memory pub/sub · Zaid Waghoo">
+  <meta property="og:description" content="How camera frames move between processes without copying, using a ring of shared memory slots, with an interactive diagram.">
+  <meta property="og:url" content="https://zaid-waghoo.github.io/projects/pub-sub/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../index.html">Zaid Waghoo</a>
+      <nav aria-label="Site">
+        <a href="../../index.html#work" aria-current="page">Work</a>
+        <a href="../../index.html#research">Research</a>
+      </nav>
+      <button class="search-btn" type="button" data-open-palette aria-label="Open the command menu">
+        <span class="label">Search</span><kbd data-shortcut>⌘K</kbd>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <p class="mono crumbs"><a href="../../index.html#work">work</a> / pub/sub</p>
+      <header class="head">
+        <h1>Moving camera frames between processes</h1>
+        <p class="lede">Perception, state estimation, the agent and the dashboard all run as separate processes, and they all want the latest camera frames. <b>Copying every frame to every reader doesn't scale.</b></p>
+      </header>
+    </div>
+
+    <section class="wrap" id="how" aria-label="Interactive diagram">
+      <div class="frame story">
+        <div class="viewport diagram">
+          <svg id="diagram" role="img" aria-label="Diagram of a writer process sending camera frames to reader processes"></svg>
+          <p class="readout">slowed down 18 times</p>
+        </div>
+        <div class="panel">
+          <div class="body">
+            <div class="seg" id="mode" role="group" aria-label="How frames are shared">
+              <button type="button" data-mode="copy" aria-pressed="false">Copy to each reader</button>
+              <button type="button" data-mode="shared" aria-pressed="true">Shared memory</button>
+            </div>
+            <p id="mode-text" class="explain"></p>
+            <div class="bars" id="bars"></div>
+            <p class="mono small" id="frame-size"></p>
+          </div>
+          <div class="controls">
+            <p class="mono">frame size (colour + depth)</p>
+            <div class="chips" id="sizes" role="group" aria-label="Frame size"></div>
+            <label class="slider mono">
+              readers
+              <input id="readers" type="range" min="1" max="5" step="1" value="3">
+              <output id="readers-val" for="readers">3</output>
+            </label>
+          </div>
+        </div>
+      </div>
+      <p class="mono hint">data rates are worked out from frame size × 30 frames a second × readers</p>
+    </section>
+
+    <div class="wrap doc">
+      <nav class="rail" aria-label="On this page">
+        <span class="mono">on this page</span>
+        <ul>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#why">Why shared memory</a></li>
+          <li><a href="#hard">What made it hard</a></li>
+          <li><a href="#demo">About this demo</a></li>
+        </ul>
+      </nav>
+      <div>
+        <section id="why" aria-labelledby="why-h">
+          <h2 id="why-h">Why shared memory</h2>
+          <p>A depth camera frame at 1280 × 720 is about 4.6 MB. At 30 frames a second that's 138 MB every second, for one camera. Sending a copy to each reader multiplies that, and every copy costs time on a small computer like a Jetson.</p>
+          <p>With shared memory, the writer puts each frame in place once. Readers get a small message saying which slot is new and read the frame right where it is.</p>
+        </section>
+
+        <section id="hard" aria-labelledby="hard-h">
+          <h2 id="hard-h">What made it hard</h2>
+          <ul class="hard">
+            <li><span class="mono">slow readers</span><p>Live data should never queue up. A reader that falls behind skips to the newest frame instead of working through old ones.</p></li>
+            <li><span class="mono">reusing slots</span><p>The ring reuses its oldest slot for the next frame, so a reader has to know when the slot it's reading has been overwritten.</p></li>
+            <li><span class="mono">crashes</span><p>A reader can stop at any moment. That has to mean the reader is gone, not that the whole system goes down.</p></li>
+            <li><span class="mono">many types</span><p>It carries more than images: poses, scene state, robot telemetry. Each message has a typed schema, so every process reads it the same way.</p></li>
+          </ul>
+        </section>
+
+        <section id="demo" aria-labelledby="demo-h">
+          <h2 id="demo-h">About this demo</h2>
+          <p>The diagram is slowed down so you can follow it, and the data rates are simple arithmetic from frame size, frame rate and number of readers. It shows the idea, not production code.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap mono">
+      <span>© 2026 Zaid Waghoo</span>
+      <span>press <kbd data-shortcut>⌘K</kbd> to jump anywhere</span>
+    </div>
+  </footer>
+
+  <script src="../../js/site.js"></script>
+  <script type="module" src="../../js/pages/pubsub.js"></script>
+</body>
+</html>

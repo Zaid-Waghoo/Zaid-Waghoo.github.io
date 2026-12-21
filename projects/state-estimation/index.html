@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Object state estimation · Zaid Waghoo</title>
+  <meta name="claude:search" content="An interactive explainer of object state estimation for robot manipulation. A robot arm passes over objects and carries one away while depth cameras watch; a timeline and a toggle compare a camera-only tracker that loses objects with state estimation that also uses the robot&#x27;s joints and gripper. Dark technical style like a developer docs page.">
+  <meta name="description" content="How a robot keeps track of every object, even when its own arm blocks the cameras or carries the object away.">
+  <link rel="canonical" href="https://zaid-waghoo.github.io/projects/state-estimation/">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/style.css">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Object state estimation · Zaid Waghoo">
+  <meta property="og:description" content="How a robot keeps track of every object, even when its own arm blocks the cameras or carries the object away.">
+  <meta property="og:url" content="https://zaid-waghoo.github.io/projects/state-estimation/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../index.html">Zaid Waghoo</a>
+      <nav aria-label="Site">
+        <a href="../../index.html#work" aria-current="page">Work</a>
+        <a href="../../index.html#research">Research</a>
+      </nav>
+      <button class="search-btn" type="button" data-open-palette aria-label="Open the command menu">
+        <span class="label">Search</span><kbd data-shortcut>⌘K</kbd>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <p class="mono crumbs"><a href="../../index.html#work">work</a> / state estimation</p>
+      <header class="head">
+        <h1>Keeping track of objects the cameras can't see</h1>
+        <p class="lede">Robot arms get in the way of their own cameras, and they move things. To act on a scene, the robot needs <b>one steady answer to where each object is</b>, even when no camera can see it.</p>
+      </header>
+    </div>
+
+    <section class="wrap" id="how" aria-label="Interactive comparison">
+      <div class="frame story">
+        <div class="viewport">
+          <canvas id="story-canvas" aria-label="3D view of a robot arm moving over the table while depth cameras watch"></canvas>
+          <p class="readout" id="readout" aria-live="polite"></p>
+        </div>
+        <div class="panel">
+          <div class="body">
+            <p class="mono">compare two trackers</p>
+            <div class="seg" id="mode" role="group" aria-label="Tracker">
+              <button type="button" data-mode="cameras" aria-pressed="false">Cameras only</button>
+              <button type="button" data-mode="fused" aria-pressed="true">State estimation</button>
+            </div>
+            <p id="mode-text" class="explain"></p>
+            <table class="tracks">
+              <thead><tr><th>ID</th><th>Object</th><th>Status</th><th>Visible</th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <div class="controls">
+            <div class="chips" id="chapters" role="group" aria-label="Jump to a moment"></div>
+            <div class="scrubber">
+              <button class="btn" type="button" id="play">Pause</button>
+              <input id="scrub" type="range" min="0" max="14" step="0.05" value="0" aria-label="Time">
+              <output class="mono" id="time" for="scrub">0.0 s</output>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="mono hint">drag the view to look around · a simplified simulation, details below</p>
+    </section>
+
+    <div class="wrap doc">
+      <nav class="rail" aria-label="On this page">
+        <span class="mono">on this page</span>
+        <ul>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#combines">What it combines</a></li>
+          <li><a href="#matters">Why it matters</a></li>
+          <li><a href="#demo">About this demo</a></li>
+        </ul>
+      </nav>
+      <div>
+        <section id="combines" aria-labelledby="combines-h">
+          <h2 id="combines-h">What it combines</h2>
+          <ul class="hard">
+            <li><span class="mono">cameras</span><p>Where each object is, whenever enough of it can be seen.</p></li>
+            <li><span class="mono">robot joints</span><p>Exactly where the arm is, at every moment. So when an object disappears behind the arm, the system knows why, and keeps it.</p></li>
+            <li><span class="mono">gripper</span><p>Whether the hand is holding something. A held object moves with the hand, even when the cameras barely see it.</p></li>
+            <li><span class="mono">time</span><p>Detections are noisy and arrive at different times. A Kalman filter smooths each object's pose and carries it forward between detections.</p></li>
+          </ul>
+        </section>
+
+        <section id="matters" aria-labelledby="matters-h">
+          <h2 id="matters-h">Why it matters</h2>
+          <p>Everything after perception works with object IDs. When the <a href="../llm-agent/index.html">LLM agent</a> plans "pick up the tub, then put it in the tray", it refers to one specific tub. If the tracker drops the tub while it's being carried and later calls it a new object, the plan points at something that no longer exists.</p>
+          <p>Keeping IDs steady through occlusion and manipulation is what lets the rest of the system trust the scene.</p>
+          <div class="flow" aria-label="How the pieces connect"><span>cameras</span><i>→</i><span>pose estimation</span><i>→</i><span class="here">state estimation</span><i>→</i><span>LLM agent</span><i>→</i><span>robot</span></div>
+        </section>
+
+        <section id="demo" aria-labelledby="demo-h">
+          <h2 id="demo-h">About this demo</h2>
+          <p>This is a simplified simulation that runs in your browser: made-up objects, simulated cameras and a basic version of the method. It shows the idea, not production code or company data. Any numbers on this page come from the demo, not from the real system.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap mono">
+      <span>© 2026 Zaid Waghoo</span>
+      <span>press <kbd data-shortcut>⌘K</kbd> to jump anywhere</span>
+    </div>
+  </footer>
+
+  <script src="../../js/site.js"></script>
+  <script src="../../js/vendor/three.min.js"></script>
+  <script src="../../js/vendor/OrbitControls.js"></script>
+  <script type="module" src="../../js/pages/state.js"></script>
+</body>
+</html>

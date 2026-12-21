@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pose estimation · Zaid Waghoo</title>
+  <meta name="claude:search" content="An interactive explainer of 3D object pose estimation for robot grasping. A 3D view steps through a simulated work cell: depth camera point clouds, segmentation, fitting a 3D model with ICP live in the browser, and a gripper grasping the object, with controls for camera noise and object choice. Dark technical style like a developer docs page.">
+  <meta name="description" content="How a robot finds where an object is and which way it faces, step by step, with a live ICP demo in the browser.">
+  <link rel="canonical" href="https://zaid-waghoo.github.io/projects/pose-estimation/">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/style.css">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Pose estimation · Zaid Waghoo">
+  <meta property="og:description" content="How a robot finds where an object is and which way it faces, step by step, with a live ICP demo in the browser.">
+  <meta property="og:url" content="https://zaid-waghoo.github.io/projects/pose-estimation/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../index.html">Zaid Waghoo</a>
+      <nav aria-label="Site">
+        <a href="../../index.html#work" aria-current="page">Work</a>
+        <a href="../../index.html#research">Research</a>
+      </nav>
+      <button class="search-btn" type="button" data-open-palette aria-label="Open the command menu">
+        <span class="label">Search</span><kbd data-shortcut>⌘K</kbd>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <p class="mono crumbs"><a href="../../index.html#work">work</a> / pose estimation</p>
+      <header class="head">
+        <h1>Finding an object's pose in 3D</h1>
+        <p class="lede">A robot can't pick something up until it knows <b>exactly where it is and which way it's facing</b>. This is a step-by-step version of how the system I built at mbodi works that out.</p>
+      </header>
+    </div>
+
+    <section class="wrap" id="how" aria-label="Interactive walkthrough">
+      <div class="frame story">
+        <div class="viewport">
+          <canvas id="story-canvas" aria-label="3D view of the simulated work cell for the current step"></canvas>
+          <p class="readout" id="readout" aria-live="polite"></p>
+        </div>
+        <div class="panel">
+          <div class="tabs" id="tabs" role="tablist" aria-label="Steps"></div>
+          <div class="body" id="step-panel" role="tabpanel">
+            <p class="mono" id="step-count">step 1 of 5</p>
+            <h2 id="step-title">The robot needs a pose</h2>
+            <p id="step-text"></p>
+            <p class="note" id="note" hidden></p>
+          </div>
+          <div class="controls">
+            <div class="chips" id="objects" role="group" aria-label="Object to follow" hidden></div>
+            <label class="slider mono" id="noise-row" hidden>
+              camera noise
+              <input id="noise" type="range" min="0.3" max="4" step="0.1" value="1">
+              <output id="noise-val" for="noise">1.0 mm</output>
+            </label>
+            <div>
+              <button class="btn" type="button" id="again" hidden>Try a new starting guess</button>
+              <button class="btn" type="button" id="replay" hidden>Replay the grasp</button>
+            </div>
+          </div>
+          <div class="nav">
+            <button class="btn" type="button" id="prev">← Back</button>
+            <button class="btn primary" type="button" id="next">Next →</button>
+          </div>
+        </div>
+      </div>
+      <p class="mono hint"><span class="keys">use ← → to change steps · </span>drag the view to look around · a simplified simulation, details below</p>
+    </section>
+
+    <div class="wrap doc">
+      <nav class="rail" aria-label="On this page">
+        <span class="mono">on this page</span>
+        <ul>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#hard">What made it hard</a></li>
+          <li><a href="#fits">Where it fits</a></li>
+          <li><a href="#demo">About this demo</a></li>
+        </ul>
+      </nav>
+      <div>
+        <section id="hard" aria-labelledby="hard-h">
+          <h2 id="hard-h">What made it hard</h2>
+          <ul class="hard">
+            <li><span class="mono">partial views</span><p>Each camera only sees the top and the sides facing it. The fit has to work from half an object.</p></li>
+            <li><span class="mono">camera noise</span><p>Every camera is different. Across the ones we used, accuracy ranged from under 1 mm to under 3 mm.</p></li>
+            <li><span class="mono">symmetry</span><p>A tub looks the same from every side, and a box looks the same turned around. The fit picks the pose with the top facing up.</p></li>
+            <li><span class="mono">soft objects</span><p>A bag never matches its model exactly, so soft objects need their own handling.</p></li>
+            <li><span class="mono">speed</span><p>It all runs in real time on an NVIDIA Jetson next to the robot.</p></li>
+          </ul>
+        </section>
+
+        <section id="fits" aria-labelledby="fits-h">
+          <h2 id="fits-h">Where it fits</h2>
+          <p>Pose estimation is one piece of a bigger loop. Its results feed <a href="../state-estimation/index.html">object state estimation</a>, which keeps track of every object even when the arm blocks the view. From there, an <a href="../llm-agent/index.html">LLM agent</a> turns an instruction like "put the tub in the tray" into robot actions.</p>
+          <div class="flow" aria-label="How the pieces connect"><span>cameras</span><i>→</i><span class="here">pose estimation</span><i>→</i><span>state estimation</span><i>→</i><span>LLM agent</span><i>→</i><span>robot</span></div>
+        </section>
+
+        <section id="demo" aria-labelledby="demo-h">
+          <h2 id="demo-h">About this demo</h2>
+          <p>This is a simplified simulation that runs in your browser: made-up objects, simulated cameras and a basic version of the method. It shows the idea, not production code or company data. Any numbers on this page come from the demo, not from the real system.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap mono">
+      <span>© 2026 Zaid Waghoo</span>
+      <span>press <kbd data-shortcut>⌘K</kbd> to jump anywhere</span>
+    </div>
+  </footer>
+
+  <script src="../../js/site.js"></script>
+  <script src="../../js/vendor/three.min.js"></script>
+  <script src="../../js/vendor/OrbitControls.js"></script>
+  <script type="module" src="../../js/pages/pose.js"></script>
+</body>
+</html>
