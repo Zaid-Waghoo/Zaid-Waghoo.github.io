@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://zaid-waghoo.github.io/</loc></url>
+  <url><loc>https://zaid-waghoo.github.io/projects/pose-estimation/</loc></url>
+  <url><loc>https://zaid-waghoo.github.io/projects/state-estimation/</loc></url>
+  <url><loc>https://zaid-waghoo.github.io/projects/calibration/</loc></url>
+  <url><loc>https://zaid-waghoo.github.io/projects/llm-agent/</loc></url>
+  <url><loc>https://zaid-waghoo.github.io/projects/pub-sub/</loc></url>
   <url><loc>https://zaid-waghoo.github.io/projects/breath-monitoring/</loc></url>
 </urlset>
