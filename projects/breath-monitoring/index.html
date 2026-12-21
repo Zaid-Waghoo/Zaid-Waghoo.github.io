@@ -1,125 +1,105 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-root="../../">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tracking Breathing Exercises with Earphones · Zaid Waghoo</title>
+  <meta name="claude:search" content="A research summary page about checking breathing exercises in real time with ordinary wireless earphones and two small neural networks, with a system diagram and a spectrogram figure. Published at IEEE EMBC 2024. Dark technical style like a developer docs page.">
   <meta name="description" content="Using normal wireless earphones to check breathing exercises in real time. Research by Zaid Waghoo and colleagues, IEEE EMBC 2024.">
   <link rel="canonical" href="https://zaid-waghoo.github.io/projects/breath-monitoring/">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/style.css">
-
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/style.css">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Tracking Breathing Exercises with Earphones · Zaid Waghoo">
-  <meta property="og:description" content="Real-time breathing exercise monitoring with wireless earphones. IEEE EMBC 2024.">
+  <meta property="og:description" content="Using normal wireless earphones to check breathing exercises in real time. Research by Zaid Waghoo and colleagues, IEEE EMBC 2024.">
   <meta property="og:url" content="https://zaid-waghoo.github.io/projects/breath-monitoring/">
   <meta name="twitter:card" content="summary">
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "ScholarlyArticle",
-    "headline": "Wireless Earphone-based Real-Time Monitoring of Breathing Exercises: A Deep Learning Approach",
-    "author": [
-      {"@type": "Person", "name": "Hassam Khan Wazir"},
-      {"@type": "Person", "name": "Zaid Waghoo", "url": "https://zaid-waghoo.github.io/"},
-      {"@type": "Person", "name": "Vikram Kapila"}
-    ],
-    "datePublished": "2024",
-    "publisher": "IEEE",
-    "isPartOf": "IEEE Engineering in Medicine and Biology Conference (EMBC) 2024",
-    "sameAs": [
-      "https://arxiv.org/abs/2404.10310",
-      "https://doi.org/10.1109/EMBC53108.2024.10782159"
-    ]
-  }
-  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <div class="page">
-    <nav class="site-nav" aria-label="Site">
-      <a href="/">← Zaid Waghoo</a>
-    </nav>
-
-    <main id="main">
-      <header>
-        <p class="label marker">Research · 2024</p>
-        <h1>Tracking breathing exercises with earphones</h1>
-        <p class="details label">
-          IEEE EMBC 2024 ·
-          <a href="/papers/wazir-waghoo-kapila-2024-earphone-breathing.pdf">PDF</a> ·
-          <a href="https://arxiv.org/abs/2404.10310">arXiv</a> ·
-          <a href="https://doi.org/10.1109/EMBC53108.2024.10782159">IEEE</a>
-        </p>
-        <p class="lede">Can normal wireless earphones tell if someone is doing
-          their breathing exercises right?</p>
-      </header>
-
-      <section class="report-section">
-        <h2>Problem</h2>
-        <p>Breathing exercises are part of treatment for asthma, COPD, high
-          blood pressure, anxiety, and more. Doctors want to know if patients
-          actually do them.</p>
-        <p>In a clinic, someone can watch. At home, nobody can.</p>
-      </section>
-
-      <section class="report-section">
-        <h2>What we built</h2>
-        <p>An app that listens to breathing through the earphone microphones.
-          Every half second, two small neural networks answer two questions:</p>
-        <ul>
-          <li>Nose, mouth, or pause?</li>
-          <li>Breathing in or breathing out?</li>
-        </ul>
-        <p>That is enough to check an exercise like "in through the nose, out
-          through the mouth" as it happens.</p>
-        <figure>
-          <img src="/images/breath-monitoring/system-diagram.jpg" width="1600" height="628"
-            alt="Diagram of the system. Earphone audio is cleaned up and turned into a spectrogram. A channel classifier labels it oral breathing, nasal breathing, or pause. For breathing, a phase classifier then labels it inhale or exhale."
-            loading="lazy">
-          <figcaption>How it works. Audio goes in on the left. The first network picks
-            nose, mouth, or pause. If there is breathing, the second network picks in or out.</figcaption>
-        </figure>
-      </section>
-
-      <section class="report-section">
-        <h2>Why</h2>
-        <p><strong>Earphones:</strong> lots of people already own them, and
-          they sit close to the nose and mouth. Nothing new to buy.</p>
-        <p><strong>Half-second clips:</strong> short enough that feedback feels
-          instant.</p>
-        <p><strong>Two networks:</strong> two separate questions, so each
-          network only has to learn one thing.</p>
-      </section>
-
-      <section class="report-section">
-        <h2>Result</h2>
-        <p>Nose vs. mouth vs. pause scored up to 98% (F1). Breathing in vs. out
-          scored up to 89%. The paper was published at IEEE EMBC 2024.</p>
-        <figure>
-          <img src="/images/breath-monitoring/spectrogram.jpg" width="1500" height="750"
-            alt="Spectrogram of about eight seconds of breathing recorded by earphones. Bright bands show each breath, separated by dark pauses, with a label under each segment."
-            loading="lazy">
-          <figcaption>Eight seconds of breathing, as the earphones hear it. Each bright
-            block is one breath. The numbers underneath are the labels used for training.</figcaption>
-        </figure>
-        <p>It shows that cheap hardware people already have can help with
-          therapy at home.</p>
-      </section>
-
-      <hr>
-
-      <nav class="pager" aria-label="Site">
-        <a href="/">← Back to home</a>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../index.html">Zaid Waghoo</a>
+      <nav aria-label="Site">
+        <a href="../../index.html#work">Work</a>
+        <a href="../../index.html#research" aria-current="page">Research</a>
       </nav>
-    </main>
+      <button class="search-btn" type="button" data-open-palette aria-label="Open the command menu">
+        <span class="label">Search</span><kbd data-shortcut>⌘K</kbd>
+      </button>
+    </div>
+  </header>
 
-    <footer class="site-footer">
-      <p>© 2026 Zaid Waghoo</p>
-    </footer>
-  </div>
+  <main id="main">
+    <div class="wrap">
+      <p class="mono crumbs"><a href="../../index.html#research">research</a> / breathing exercises</p>
+      <header class="head">
+        <h1>Tracking breathing exercises with earphones</h1>
+        <p class="mono details">IEEE EMBC 2024 · <a href="../../papers/wazir-waghoo-kapila-2024-earphone-breathing.pdf">PDF</a> · <a href="https://arxiv.org/abs/2404.10310">arXiv</a> · <a href="https://doi.org/10.1109/EMBC53108.2024.10782159">IEEE</a></p>
+        <p class="lede">Can normal wireless earphones tell if someone is doing their breathing exercises right?</p>
+      </header>
+    </div>
+
+    <div class="wrap doc">
+      <nav class="rail" aria-label="On this page">
+        <span class="mono">on this page</span>
+        <ul>
+          <li><a href="#problem">Problem</a></li>
+          <li><a href="#built">What we built</a></li>
+          <li><a href="#why">Why</a></li>
+          <li><a href="#result">Result</a></li>
+        </ul>
+      </nav>
+      <div>
+        <section id="problem" aria-labelledby="problem-h">
+          <h2 id="problem-h">Problem</h2>
+          <p>Breathing exercises are part of treatment for asthma, COPD, high blood pressure, anxiety, and more. Doctors want to know if patients actually do them.</p>
+          <p>In a clinic, someone can watch. At home, nobody can.</p>
+        </section>
+
+        <section id="built" aria-labelledby="built-h">
+          <h2 id="built-h">What we built</h2>
+          <p>An app that listens to breathing through the earphone microphones. Every half second, two small neural networks answer two questions:</p>
+          <ul>
+            <li>Nose, mouth, or pause?</li>
+            <li>Breathing in or breathing out?</li>
+          </ul>
+          <p>That is enough to check an exercise like "in through the nose, out through the mouth" as it happens.</p>
+          <figure>
+            <img src="../../images/breath-monitoring/system-diagram.jpg" width="1600" height="628" alt="Diagram of the system. Earphone audio is cleaned up and turned into a spectrogram. A channel classifier labels it oral breathing, nasal breathing, or pause. For breathing, a phase classifier then labels it inhale or exhale." loading="lazy">
+            <figcaption>How it works. Audio goes in on the left. The first network picks nose, mouth, or pause. If there is breathing, the second network picks in or out.</figcaption>
+          </figure>
+        </section>
+
+        <section id="why" aria-labelledby="why-h">
+          <h2 id="why-h">Why</h2>
+          <p><strong>Earphones:</strong> lots of people already own them, and they sit close to the nose and mouth. Nothing new to buy.</p>
+          <p><strong>Half-second clips:</strong> short enough that feedback feels instant.</p>
+          <p><strong>Two networks:</strong> two separate questions, so each network only has to learn one thing.</p>
+        </section>
+
+        <section id="result" aria-labelledby="result-h">
+          <h2 id="result-h">Result</h2>
+          <p>Nose vs. mouth vs. pause scored up to 98% (F1). Breathing in vs. out scored up to 89%. The paper was published at IEEE EMBC 2024.</p>
+          <figure>
+            <img src="../../images/breath-monitoring/spectrogram.jpg" width="1500" height="750" alt="Spectrogram of about eight seconds of breathing recorded by earphones. Bright bands show each breath, separated by dark pauses, with a label under each segment." loading="lazy">
+            <figcaption>Eight seconds of breathing, as the earphones hear it. Each bright block is one breath. The numbers underneath are the labels used for training.</figcaption>
+          </figure>
+          <p>It shows that cheap hardware people already have can help with therapy at home.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap mono">
+      <span>© 2026 Zaid Waghoo</span>
+      <span>press <kbd data-shortcut>⌘K</kbd> to jump anywhere</span>
+    </div>
+  </footer>
+
+  <script src="../../js/site.js"></script>
 </body>
 </html>

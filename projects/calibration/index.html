@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Camera-to-robot calibration · Zaid Waghoo</title>
+  <meta name="claude:search" content="An interactive explainer of markerless camera-to-robot calibration. A robot arm moves through several poses while a miscalibrated camera watches; the page collects what the camera sees of the gripper and solves for the camera&#x27;s position live, showing the error shrink. Dark technical style like a developer docs page.">
+  <meta name="description" content="How to find where a camera is using the robot&#x27;s own shape and joint data, with no calibration markers, with a live demo.">
+  <link rel="canonical" href="https://zaid-waghoo.github.io/projects/calibration/">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/style.css">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Camera-to-robot calibration · Zaid Waghoo">
+  <meta property="og:description" content="How to find where a camera is using the robot&#x27;s own shape and joint data, with no calibration markers, with a live demo.">
+  <meta property="og:url" content="https://zaid-waghoo.github.io/projects/calibration/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../index.html">Zaid Waghoo</a>
+      <nav aria-label="Site">
+        <a href="../../index.html#work" aria-current="page">Work</a>
+        <a href="../../index.html#research">Research</a>
+      </nav>
+      <button class="search-btn" type="button" data-open-palette aria-label="Open the command menu">
+        <span class="label">Search</span><kbd data-shortcut>⌘K</kbd>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <p class="mono crumbs"><a href="../../index.html#work">work</a> / calibration</p>
+      <header class="head">
+        <h1>Calibrating cameras from the robot's own shape</h1>
+        <p class="lede">Before a camera's points mean anything to a robot, you need to know <b>exactly where the camera is</b> relative to the robot. This finds it with no markers, using the robot itself.</p>
+      </header>
+    </div>
+
+    <section class="wrap" id="how" aria-label="Interactive calibration">
+      <div class="frame story">
+        <div class="viewport">
+          <canvas id="story-canvas" aria-label="3D view of a robot arm, a camera, and the camera's points drawn where the current guess puts them"></canvas>
+          <p class="readout" id="readout" aria-live="polite"></p>
+        </div>
+        <div class="panel">
+          <div class="body">
+            <p class="mono">camera calibration</p>
+            <h2>Line up what the camera sees with what the robot knows</h2>
+            <p>The robot knows exactly where its gripper is, from its joint angles and its own 3D model. The camera sees the gripper as a cloud of points. If our guess of where the camera is was right, the two would line up.</p>
+            <p class="note">The yellow points are what the camera sees of the gripper, drawn where the current guess puts them. The grey points are the table. While the guess is off, the yellow points miss the gripper and the table looks tilted.</p>
+          </div>
+          <div class="controls">
+            <div class="poses"><span class="pips" id="pips"></span><span class="mono" id="count"></span></div>
+            <div class="row">
+              <button class="btn" type="button" id="more">Move the arm to a new pose</button>
+              <button class="btn primary" type="button" id="solve">Solve</button>
+              <button class="btn" type="button" id="reset">Start over</button>
+            </div>
+            <p class="mono small">the yellow camera is the guess. After solving, a grey one shows where the camera really is</p>
+          </div>
+        </div>
+      </div>
+      <p class="mono hint">drag the view to look around · a simplified simulation, details below</p>
+    </section>
+
+    <div class="wrap doc">
+      <nav class="rail" aria-label="On this page">
+        <span class="mono">on this page</span>
+        <ul>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#why">Why no markers</a></li>
+          <li><a href="#hard">What made it hard</a></li>
+          <li><a href="#demo">About this demo</a></li>
+        </ul>
+      </nav>
+      <div>
+        <section id="why" aria-labelledby="why-h">
+          <h2 id="why-h">Why no markers</h2>
+          <p>The usual way is to put a printed pattern, like a checkerboard, in front of every camera. That takes setup time, and the moment a camera gets bumped, you have to do it again.</p>
+          <p>The robot is already a known shape. Its URDF, the file that describes its links, says exactly what every part looks like, and its joint angles say exactly where each part is. So the robot can be its own calibration pattern, and calibration can run whenever it's needed.</p>
+        </section>
+
+        <section id="hard" aria-labelledby="hard-h">
+          <h2 id="hard-h">What made it hard</h2>
+          <ul class="hard">
+            <li><span class="mono">one view</span><p>From a single pose the camera only sees part of the gripper, so the answer can slide a little in some directions.</p></li>
+            <li><span class="mono">more poses</span><p>Different arm poses pin the answer down from different sides. More poses, steadier result.</p></li>
+            <li><span class="mono">matching</span><p>Each camera point has to be matched to the right part of the robot. Bad matches are thrown out each round.</p></li>
+          </ul>
+        </section>
+
+        <section id="demo" aria-labelledby="demo-h">
+          <h2 id="demo-h">About this demo</h2>
+          <p>This is a simplified simulation that runs in your browser: made-up objects, simulated cameras and a basic version of the method. It shows the idea, not production code or company data. Any numbers on this page come from the demo, not from the real system.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap mono">
+      <span>© 2026 Zaid Waghoo</span>
+      <span>press <kbd data-shortcut>⌘K</kbd> to jump anywhere</span>
+    </div>
+  </footer>
+
+  <script src="../../js/site.js"></script>
+  <script src="../../js/vendor/three.min.js"></script>
+  <script src="../../js/vendor/OrbitControls.js"></script>
+  <script type="module" src="../../js/pages/calibration.js"></script>
+</body>
+</html>

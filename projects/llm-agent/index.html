@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLM agent for robot tasks · Zaid Waghoo</title>
+  <meta name="claude:search" content="An interactive explainer of an LLM agent controlling robot arms. Pick an instruction and watch it turn into a plan of pick and place tool calls with job cards, executed in 3D by one robot arm or two arms working in rounds at the same time. Dark technical style like a developer docs page with a chat panel.">
+  <meta name="description" content="How a plain-language instruction becomes a plan of robot actions that runs on one arm or two arms at once.">
+  <link rel="canonical" href="https://zaid-waghoo.github.io/projects/llm-agent/">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/style.css">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="LLM agent for robot tasks · Zaid Waghoo">
+  <meta property="og:description" content="How a plain-language instruction becomes a plan of robot actions that runs on one arm or two arms at once.">
+  <meta property="og:url" content="https://zaid-waghoo.github.io/projects/llm-agent/">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../index.html">Zaid Waghoo</a>
+      <nav aria-label="Site">
+        <a href="../../index.html#work" aria-current="page">Work</a>
+        <a href="../../index.html#research">Research</a>
+      </nav>
+      <button class="search-btn" type="button" data-open-palette aria-label="Open the command menu">
+        <span class="label">Search</span><kbd data-shortcut>⌘K</kbd>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <p class="mono crumbs"><a href="../../index.html#work">work</a> / llm agent</p>
+      <header class="head">
+        <h1>Turning an instruction into robot actions</h1>
+        <p class="lede">You tell the robot what you want in plain language. An LLM agent turns that into <b>a plan of actions</b>, and the same plan runs on one arm or on two arms working at once.</p>
+      </header>
+    </div>
+
+    <section class="wrap" id="how" aria-label="Interactive agent">
+      <div class="frame story">
+        <div class="viewport">
+          <canvas id="story-canvas" aria-label="3D view of one or two robot arms moving objects on a table"></canvas>
+          <p class="readout" id="readout" aria-live="polite"></p>
+        </div>
+        <div class="panel">
+          <div class="body">
+            <div class="row between">
+              <div class="seg" id="robot" role="group" aria-label="Robot">
+                <button type="button" data-robot="one" aria-pressed="false">One arm</button>
+                <button type="button" data-robot="two" aria-pressed="true">Two arms</button>
+              </div>
+              <button class="btn" type="button" id="reset">Reset the table</button>
+            </div>
+            <div class="log" id="log" aria-live="polite"></div>
+          </div>
+          <div class="controls">
+            <p class="mono">give an instruction</p>
+            <div class="chips" id="instructions" role="group" aria-label="Instructions"></div>
+            <p class="mono small">try the same instruction on one arm and on two</p>
+          </div>
+        </div>
+      </div>
+      <p class="mono hint">drag the view to look around · plans here come from simple rules, details below</p>
+    </section>
+
+    <div class="wrap doc">
+      <nav class="rail" aria-label="On this page">
+        <span class="mono">on this page</span>
+        <ul>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#steps">From words to motion</a></li>
+          <li><a href="#same">Why the same plan works on any robot</a></li>
+          <li><a href="#demo">About this demo</a></li>
+        </ul>
+      </nav>
+      <div>
+        <section id="steps" aria-labelledby="steps-h">
+          <h2 id="steps-h">From words to motion</h2>
+          <ul class="hard">
+            <li><span class="mono">scene</span><p>The agent gets the current scene from state estimation: every object, its ID and its pose.</p></li>
+            <li><span class="mono">actions</span><p>It also gets the actions the robot can do, like pick and place, built from what's in the work cell: which arms, which grippers.</p></li>
+            <li><span class="mono">plan</span><p>The LLM writes a plan as a list of tool calls. Each call names objects by ID, so it always points at a real thing.</p></li>
+            <li><span class="mono">checks</span><p>Before a motion is sent, it's checked: can the arm reach, and does the path stay clear? A step that fails says why, so the agent can try something else.</p></li>
+            <li><span class="mono">two arms</span><p>With two arms, steps that don't depend on each other run in rounds, one per arm at the same time.</p></li>
+          </ul>
+        </section>
+
+        <section id="same" aria-labelledby="same-h">
+          <h2 id="same-h">Why the same plan works on any robot</h2>
+          <p>The plan says what should happen, like "pick the tub, place it in the tray". It doesn't say how a particular arm should move. Each robot's description lists its arms and grippers, and the actions are built from that. So moving from a single arm to a two-arm setup needed no change to the agent.</p>
+          <div class="flow" aria-label="How the pieces connect"><span>cameras</span><i>→</i><span>pose estimation</span><i>→</i><span>state estimation</span><i>→</i><span class="here">LLM agent</span><i>→</i><span>robot</span></div>
+        </section>
+
+        <section id="demo" aria-labelledby="demo-h">
+          <h2 id="demo-h">About this demo</h2>
+          <p>The plans on this page come from a few simple rules, not from an LLM, so they always show the same format. The arms, timing and motion are simplified. It shows the idea, not production code or company data.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap mono">
+      <span>© 2026 Zaid Waghoo</span>
+      <span>press <kbd data-shortcut>⌘K</kbd> to jump anywhere</span>
+    </div>
+  </footer>
+
+  <script src="../../js/site.js"></script>
+  <script src="../../js/vendor/three.min.js"></script>
+  <script src="../../js/vendor/OrbitControls.js"></script>
+  <script type="module" src="../../js/pages/agent.js"></script>
+</body>
+</html>

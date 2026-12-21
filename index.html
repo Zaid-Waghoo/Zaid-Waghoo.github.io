@@ -1,105 +1,122 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-root="">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zaid Waghoo · Robotics Engineer</title>
-  <meta name="description" content="Zaid Waghoo is a robotics engineer at mbodi, working on perception, controls, and everything in between.">
+  <meta name="claude:search" content="Personal portfolio home page of a robotics engineer. A dark page with a faint calibration grid and a live 3D point cloud of a small robot work cell that highlights objects and their pose frames on hover. Lists interactive write-ups of perception and robot control work, research papers and links, with a command menu for jumping around. Similar to a developer docs site.">
+  <meta name="description" content="Zaid Waghoo is a robotics engineer working on perception, state estimation and LLM-based control for robot arms.">
   <link rel="canonical" href="https://zaid-waghoo.github.io/">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/style.css">
-
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Zaid Waghoo · Robotics Engineer">
-  <meta property="og:description" content="Robotics engineer at mbodi. Perception, controls, and everything in between.">
+  <meta property="og:description" content="Zaid Waghoo is a robotics engineer working on perception, state estimation and LLM-based control for robot arms.">
   <meta property="og:url" content="https://zaid-waghoo.github.io/">
   <meta name="twitter:card" content="summary">
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Zaid Waghoo",
-    "jobTitle": "Robotics Engineer",
-    "worksFor": {"@type": "Organization", "name": "mbodi", "url": "https://www.mbodi.ai/"},
-    "alumniOf": {"@type": "CollegeOrUniversity", "name": "New York University"},
-    "url": "https://zaid-waghoo.github.io/",
-    "sameAs": [
-      "https://www.linkedin.com/in/zaid-waghoo/",
-      "https://github.com/Zaid-Waghoo",
-      "https://scholar.google.com/citations?user=TG5hWJEAAAAJ"
-    ]
-  }
-  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <main id="main" class="page">
-    <header class="intro">
-      <p class="label marker">Robotics engineer</p>
-      <h1>Zaid Waghoo</h1>
-    </header>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="index.html">Zaid Waghoo</a>
+      <nav aria-label="Site">
+        <a href="index.html#work">Work</a>
+        <a href="index.html#research">Research</a>
+      </nav>
+      <button class="search-btn" type="button" data-open-palette aria-label="Open the command menu">
+        <span class="label">Search</span><kbd data-shortcut>⌘K</kbd>
+      </button>
+    </div>
+  </header>
 
-    <p>I'm an engineer at <a href="https://www.mbodi.ai/">mbodi</a>, where we
-      build AI that lets robots learn new tasks from people. I work on
-      perception, controls, and everything in between.</p>
+  <main id="main">
+    <section class="wrap hero">
+      <div>
+        <p class="mono status"><span class="dot" aria-hidden="true"></span>robotics engineer · new york</p>
+        <h1>Zaid Waghoo</h1>
+        <p class="intro">I work on perception, state estimation and LLM-based control for robot arms. Right now I'm at mbodi, where robots take instructions in plain language.</p>
+        <p class="intro muted">Before that I studied robotics at NYU and taught its undergraduate controls lab.</p>
+        <div class="actions">
+          <a class="btn primary" href="projects/pose-estimation/index.html">See how pose estimation works</a>
+          <a class="btn" href="https://github.com/Zaid-Waghoo">GitHub</a>
+          <a class="btn" href="https://www.linkedin.com/in/zaid-waghoo/">LinkedIn</a>
+        </div>
+      </div>
+      <div class="frame scene">
+        <canvas id="hero-canvas" aria-label="3D point cloud of a table with a box, a tub and a soft bag, seen by two depth cameras"></canvas>
+        <p class="readout" id="hero-readout" aria-live="polite">point cloud from <b>2 depth cameras</b></p>
+      </div>
+    </section>
 
-    <p>Before that, I studied mechatronics and robotics at NYU. My research
-      there used earphones and VR headsets to help people do physical therapy
-      at home.</p>
+    <section class="wrap section" id="work" aria-labelledby="work-h">
+      <div class="section-head">
+        <h2 id="work-h">Work</h2>
+        <span class="mono">mbodi · 2024 to now · each one is interactive</span>
+      </div>
+      <div class="cards">
+        <a class="card" href="projects/pose-estimation/index.html">
+          <h3>Pose estimation</h3>
+          <p>Finding where an object is and which way it faces, from depth cameras, so a robot can grab it.</p>
+          <div class="foot"><span class="mono">depth · icp · 6d pose</span><span class="mono go">open →</span></div>
+        </a>
+        <a class="card" href="projects/state-estimation/index.html">
+          <h3>Object state estimation</h3>
+          <p>Keeping track of every object on the table, even when the robot arm blocks the cameras or moves it.</p>
+          <div class="foot"><span class="mono">tracking · fusion</span><span class="mono go">open →</span></div>
+        </a>
+        <a class="card" href="projects/calibration/index.html">
+          <h3>Camera-to-robot calibration</h3>
+          <p>Working out where each camera is from the robot's own shape and joint data, with no markers.</p>
+          <div class="foot"><span class="mono">calibration · urdf</span><span class="mono go">open →</span></div>
+        </a>
+        <a class="card" href="projects/llm-agent/index.html">
+          <h3>LLM agent for robot tasks</h3>
+          <p>Turning a plain-language instruction into robot actions, on one arm or two arms at once.</p>
+          <div class="foot"><span class="mono">llm · task planning</span><span class="mono go">open →</span></div>
+        </a>
+        <a class="card" href="projects/pub-sub/index.html">
+          <h3>Shared-memory pub/sub</h3>
+          <p>The low-latency messaging that moves camera frames and scene state between processes.</p>
+          <div class="foot"><span class="mono">c · python · ipc</span><span class="mono go">open →</span></div>
+        </a>
+      </div>
+    </section>
 
-    <ul class="chips" aria-label="Areas">
-      <li>perception</li>
-      <li>controls</li>
-      <li>deep learning</li>
-    </ul>
-
-    <ul class="links">
-      <li><a href="https://www.linkedin.com/in/zaid-waghoo/">LinkedIn</a></li>
-      <li><a href="https://github.com/Zaid-Waghoo">GitHub</a></li>
-      <li><a href="https://scholar.google.com/citations?hl=en&amp;user=TG5hWJEAAAAJ">Google Scholar</a></li>
-    </ul>
-
-    <hr>
-
-    <section aria-labelledby="research-heading">
-      <h2 id="research-heading" class="label marker">Research</h2>
-      <ul class="entry-list">
+    <section class="wrap section" id="research" aria-labelledby="research-h">
+      <div class="section-head">
+        <h2 id="research-h">Research</h2>
+        <span class="mono">nyu · ieee embc 2024</span>
+      </div>
+      <ul class="papers">
         <li>
-          <div class="entry-head">
-            <h3><a href="/projects/breath-monitoring/">Tracking breathing exercises with earphones</a></h3>
-            <span class="label">2024</span>
-          </div>
-          <p>Wireless Earphone-based Real-Time Monitoring of Breathing Exercises: A Deep Learning Approach</p>
-          <p class="meta">Hassam Khan Wazir, <strong>Zaid Waghoo</strong>, Vikram Kapila. IEEE EMBC 2024.</p>
-          <p class="meta label">
-            <a href="/projects/breath-monitoring/">Summary</a> ·
-            <a href="/papers/wazir-waghoo-kapila-2024-earphone-breathing.pdf">PDF</a> ·
-            <a href="https://arxiv.org/abs/2404.10310">arXiv</a> ·
-            <a href="https://doi.org/10.1109/EMBC53108.2024.10782159">IEEE</a>
-          </p>
+          <span class="mono">2024</span>
+          <h3><a href="projects/breath-monitoring/index.html">Tracking breathing exercises with earphones</a></h3>
+          <p>Wireless Earphone-based Real-Time Monitoring of Breathing Exercises: A Deep Learning Approach. H. K. Wazir, <strong>Z. Waghoo</strong>, V. Kapila.</p>
+          <div class="links"><a href="projects/breath-monitoring/index.html">Summary</a><a href="papers/wazir-waghoo-kapila-2024-earphone-breathing.pdf">PDF</a><a href="https://arxiv.org/abs/2404.10310">arXiv</a><a href="https://doi.org/10.1109/EMBC53108.2024.10782159">IEEE</a></div>
         </li>
         <li>
-          <div class="entry-head">
-            <h3>Arm rehab games in VR</h3>
-            <span class="label">2024</span>
-          </div>
-          <p>Using Capability Maps Tailored to Arm Range of Motion in VR Exergames for Rehabilitation</p>
-          <p class="meta">Christian Lourido, <strong>Zaid Waghoo</strong>, Hassam Khan Wazir,
-            Nishtha Bhagat, Vikram Kapila. IEEE EMBC 2024.</p>
-          <p class="meta label">
-            <a href="/papers/lourido-waghoo-2024-vr-capability-maps.pdf">PDF</a> ·
-            <a href="https://arxiv.org/abs/2404.12504">arXiv</a>
-          </p>
+          <span class="mono">2024</span>
+          <h3><a href="https://arxiv.org/abs/2404.12504">Arm rehab games in VR</a></h3>
+          <p>Using Capability Maps Tailored to Arm Range of Motion in VR Exergames for Rehabilitation. C. Lourido, <strong>Z. Waghoo</strong>, H. K. Wazir, N. Bhagat, V. Kapila.</p>
+          <div class="links"><a href="papers/lourido-waghoo-2024-vr-capability-maps.pdf">PDF</a><a href="https://arxiv.org/abs/2404.12504">arXiv</a></div>
         </li>
       </ul>
     </section>
-
-    <footer class="site-footer">
-      <p>© 2026 Zaid Waghoo</p>
-    </footer>
   </main>
+
+  <footer class="site-footer">
+    <div class="wrap mono">
+      <span>© 2026 Zaid Waghoo</span>
+      <span>press <kbd data-shortcut>⌘K</kbd> to jump anywhere</span>
+    </div>
+  </footer>
+
+  <script src="js/site.js"></script>
+  <script src="js/vendor/three.min.js"></script>
+  <script src="js/vendor/OrbitControls.js"></script>
+  <script type="module" src="js/pages/hero.js"></script>
 </body>
 </html>
