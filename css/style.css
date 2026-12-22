@@ -389,3 +389,21 @@ figcaption { margin-top: 10px; color: var(--muted); font-size: 0.875rem; }
 .diagram .slot { fill: var(--bg); stroke: var(--rule); }
 .diagram .slot.filled { fill: color-mix(in srgb, var(--marker) 30%, var(--bg)); }
 .diagram .slot.newest { fill: var(--marker); stroke: var(--marker); }
+
+/* A legend in the corner of a 3D view */
+.legend { position: absolute; top: 12px; left: 12px; margin: 0; padding: 8px 10px; list-style: none; display: grid; gap: 4px; border: 1px solid var(--rule); border-radius: 6px; background: color-mix(in srgb, var(--panel) 88%, transparent); font: 0.6875rem var(--mono); color: var(--muted); pointer-events: none; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.legend .sw.line { height: 0; border-top: 2px solid; border-radius: 0; }
+.legend.right { left: auto; right: 12px; }
+@media (max-width: 600px) { .legend { display: none; } }
+
+/* Numbered steps, with the one to do next highlighted */
+.steps { list-style: none; counter-reset: step; margin: 18px 0 14px; padding: 0; display: grid; gap: 10px; }
+.steps li { counter-increment: step; display: grid; gap: 10px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px; }
+.steps li.current { border-color: var(--marker); }
+.steps h3 { display: flex; align-items: center; gap: 10px; font-size: 1rem; }
+.steps h3::before { content: counter(step); display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--muted); font: 0.75rem var(--mono); color: var(--muted); }
+.steps li.current h3::before { background: var(--marker); border-color: var(--marker); color: #111; }
+.results { list-style: none; margin: 6px 0 0; padding: 0; border-top: 1px solid var(--rule); }
+.results li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--rule); font-size: 0.9375rem; }
+.results li.empty { color: var(--muted); }

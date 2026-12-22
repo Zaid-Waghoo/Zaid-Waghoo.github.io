@@ -2,6 +2,7 @@
 //
 // align(P, Q)              best rigid move of points P onto matched points Q
 // match(src, dst)          pair each src point with its nearest dst point
+// trim(matches)            drop matches that are much further than the rest
 // matchAndAlign(src, dst)  one ICP round: match(), then align()
 // iterate(step)            run ICP rounds until they stop improving
 
@@ -61,17 +62,24 @@ export function align(P, Q) {
   return M.setPosition(qc.clone().sub(pc.clone().applyMatrix4(M)));
 }
 
-// Match each src point to its nearest dst point, and drop bad matches: those
-// more than 3x the median distance, or further than maxDist. Returns the kept
-// matches as { p, q, d } (src point, dst point, distance).
-export function match(src, dst, { maxDist = Infinity, minLimit = 0.003 } = {}) {
-  const all = src.map((p) => {
+// Drop bad matches: those further than maxDist, or more than `spread` times the
+// median distance. Matches are { p, q, d } (source point, target point, distance).
+// The median rule helps when some points belong to something else; when every
+// point belongs to the model, pass spread: Infinity, or it can throw away the
+// good points that disagree with a wrong answer.
+export function trim(matches, { maxDist = Infinity, spread = 3, minLimit = 0.003 } = {}) {
+  if (!matches.length) return matches;
+  const sorted = matches.map((m) => m.d).sort((a, b) => a - b);
+  const limit = Math.min(maxDist, Math.max(minLimit, spread * sorted[sorted.length >> 1]));
+  return matches.filter((m) => m.d <= limit);
+}
+
+// Match each src point to its nearest dst point, then trim() the bad matches
+export function match(src, dst, options) {
+  return trim(src.map((p) => {
     const [j, d] = nearest(dst, p);
     return { p, q: dst[j], d };
-  });
-  const sorted = all.map((m) => m.d).sort((a, b) => a - b);
-  const limit = Math.min(maxDist, Math.max(minLimit, 3 * sorted[sorted.length >> 1]));
-  return all.filter((m) => m.d <= limit);
+  }), options);
 }
 
 // Average distance of a list of matches

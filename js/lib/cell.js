@@ -7,7 +7,7 @@ const T = window.THREE;
 // yaw is the turn around the vertical axis, in degrees
 export const OBJECTS = [
   { id: "box", name: "Box", kind: "box", w: 0.16, h: 0.06, d: 0.1, x: -0.2, z: 0.06, yaw: 20, color: "#b8915a" },
-  { id: "tub", name: "Tub", kind: "cyl", r: 0.06, h: 0.09, x: 0.03, z: -0.09, yaw: 0, color: "#cfd3cc" },
+  { id: "tub", name: "Tub", kind: "cyl", r: 0.06, h: 0.09, x: 0.03, z: -0.09, yaw: 0, color: "#a9b8b2" },
   { id: "bag", name: "Soft bag", kind: "bag", w: 0.18, h: 0.05, d: 0.12, x: 0.22, z: 0.08, yaw: -25, color: "#c0634d" },
 ];
 

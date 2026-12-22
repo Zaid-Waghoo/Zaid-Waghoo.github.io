@@ -1,77 +1,26 @@
 // Object state estimation. The arm hides objects from the cameras and carries
 // one away. Compare a tracker that only trusts the cameras with one that also
 // uses what the robot knows: where its arm is, and what its gripper is holding.
+// What the arm does, and when, is in state-script.js.
 import { stage, css, reduced } from "../lib/stage.js";
-import { OBJECTS, pose, sample, gauss, geometry, tablePoints, footprint, bestCamera, pointCloud } from "../lib/cell.js";
-import { arm, blocked, graspHeight } from "../lib/robot.js";
-import { keyframes } from "../lib/motion.js";
+import { OBJECTS, sample, gauss, geometry, tablePoints, footprint, bestCamera, pointCloud } from "../lib/cell.js";
+import { arm, blocked } from "../lib/robot.js";
 import { $, esc, press, onPick, tags } from "../lib/ui.js";
+import { LENGTH, TUB, armAt, CHAPTERS, happening, isHeld, truePoses } from "./state-script.js";
 
 const T = window.THREE;
 
 // Cameras sit high, almost straight over the table, so the arm gets in their way
 const CAMS = [new T.Vector3(-0.22, 0.78, 0.16), new T.Vector3(0.22, 0.78, 0.16)];
 const NOISE = 0.0012;
-const LENGTH = 14; // seconds
-const TUB = 1;
-const TUB_OBJ = OBJECTS[TUB];
-const PICK_AT = [TUB_OBJ.x, TUB_OBJ.z];
-const PUT_AT = [-0.06, 0.15];
-const GRIP_Y = graspHeight(TUB_OBJ.h / 2, TUB_OBJ.h);
-// Share of an object's camera-facing surface that must be visible. Below SEEN
-// it counts as not seen; a dropped track only comes back above FOUND, so a
-// reading that wobbles around SEEN doesn't flicker between lost and found.
-const SEEN = 0.5;
-const FOUND = 0.6;
+
+// Share of an object's camera-facing surface that must be visible. A detector
+// usually misses an object once around half of it is hidden, so below SEEN it
+// counts as not seen. A dropped track only comes back above FOUND, so a reading
+// that wobbles around SEEN doesn't flicker between lost and found.
+const SEEN = 0.6;
+const FOUND = 0.7;
 const DROP_AFTER = 0.35; // seconds unseen before the camera-only tracker drops a track
-
-/* The script: where the arm's palm goes, how open the fingers are, its turn */
-
-const REST = [0, 0.3, -0.2];
-const ACROSS = Math.PI / 2;
-const armAt = keyframes([
-  { t: 0, p: REST, w: 0.12, yaw: 0 },
-  { t: 1.5, p: REST, w: 0.12, yaw: 0 },
-  { t: 3.0, p: [-0.2, 0.1, 0.06], w: 0.12, yaw: 0.35 },
-  { t: 5.0, p: [-0.19, 0.1, 0.05], w: 0.12, yaw: 0.35 },
-  { t: 6.4, p: [PICK_AT[0], 0.22, PICK_AT[1]], w: 0.16, yaw: ACROSS },
-  { t: 7.2, p: [PICK_AT[0], GRIP_Y, PICK_AT[1]], w: 0.16, yaw: ACROSS },
-  { t: 7.6, p: [PICK_AT[0], GRIP_Y, PICK_AT[1]], w: 0.118, yaw: ACROSS },
-  { t: 8.4, p: [PICK_AT[0], 0.23, PICK_AT[1]], w: 0.118, yaw: ACROSS },
-  { t: 10.0, p: [PUT_AT[0], 0.23, PUT_AT[1]], w: 0.118, yaw: ACROSS },
-  { t: 10.8, p: [PUT_AT[0], GRIP_Y, PUT_AT[1]], w: 0.118, yaw: ACROSS },
-  { t: 11.1, p: [PUT_AT[0], GRIP_Y, PUT_AT[1]], w: 0.16, yaw: ACROSS },
-  { t: 12.4, p: REST, w: 0.12, yaw: 0 },
-  { t: LENGTH, p: REST, w: 0.12, yaw: 0 },
-]);
-const GRAB = 7.55; // the gripper closes on the tub
-const RELEASE = 10.95; // and lets go
-
-const CHAPTERS = [
-  { t: 2.6, label: "arm passes over the box" },
-  { t: 7.0, label: "arm picks up the tub" },
-  { t: 10.6, label: "tub is put down" },
-];
-
-function happening(t) {
-  if (t < 1.5) return "arm resting";
-  if (t < 6.2) return "arm over the box";
-  if (t < GRAB) return "reaching for the tub";
-  if (t < RELEASE) return "carrying the tub";
-  if (t < 12.4) return "letting go";
-  return "arm resting";
-}
-
-const isHeld = (i, t) => i === TUB && t >= GRAB && t < RELEASE;
-
-// Where each object really is at time t. The tub rides with the gripper while held.
-function truePoses(t, palm) {
-  return OBJECTS.map((o, i) => {
-    if (i !== TUB || t < GRAB) return pose(o.x, o.h / 2, o.z, (o.yaw * Math.PI) / 180);
-    if (t < RELEASE) return pose(palm[0], palm[1] - GRIP_Y + o.h / 2, palm[2]);
-    return pose(PUT_AT[0], o.h / 2, PUT_AT[1]);
-  });
-}
 
 /* Scene -------------------------------------------------------------------- */
 
@@ -99,7 +48,7 @@ const outlines = OBJECTS.map((o) => {
 function setScene(t) {
   const a = armAt(t);
   robot.set(new T.Vector3(...a.p), a.yaw, a.w);
-  return truePoses(t, a.p);
+  return truePoses(t);
 }
 
 // What the cameras see right now. For each object: the share of its

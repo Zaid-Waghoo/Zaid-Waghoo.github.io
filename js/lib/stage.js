@@ -1,6 +1,6 @@
 // stage.js: everything needed to draw a 3D view on a page.
 //
-//   const st = stage(canvas, { eye: [x, y, z], cams: [...] });
+//   const st = stage(canvas, { eye: [x, y, z], target: [x, y, z], cams: [...] });
 //   st.scene.add(thing);
 //   st.onTheme(() => { ...read colours with css("--name")... });
 //   st.onTick((dt) => { ...animate... });
@@ -20,9 +20,10 @@ export function css(name) {
 }
 
 // Lines for a small camera, drawn in the camera's own frame (it looks down -Z).
-// Set .matrix to the camera's pose.
-export function cameraGlyph(material) {
-  const corners = [[-1, -0.7], [1, -0.7], [1, 0.7], [-1, 0.7]].map(([a, b]) => [a * 0.03, b * 0.03, -0.05]);
+// Set .matrix to the camera's pose. size scales the glyph.
+export function cameraGlyph(material, size = 1) {
+  const s = 0.03 * size;
+  const corners = [[-1, -0.7], [1, -0.7], [1, 0.7], [-1, 0.7]].map(([a, b]) => [a * s, b * s, -s * 5 / 3]);
   const seg = [];
   corners.forEach((p, i) => seg.push(0, 0, 0, ...p, ...p, ...corners[(i + 1) % 4]));
   const g = new T.BufferGeometry();
@@ -78,7 +79,7 @@ function table(scene) {
   return { grid, edge };
 }
 
-export function stage(canvas, { eye = [0, 0.62, 0.82], fov = 34, cams = [] } = {}) {
+export function stage(canvas, { eye = [0, 0.62, 0.82], target = [0, 0.02, 0], fov = 34, cams = [] } = {}) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new T.Scene();
@@ -86,7 +87,7 @@ export function stage(canvas, { eye = [0, 0.62, 0.82], fov = 34, cams = [] } = {
   camera.position.set(...eye);
 
   const controls = new T.OrbitControls(camera, canvas);
-  controls.target.set(0, 0.02, 0);
+  controls.target.set(...target);
   controls.enableDamping = true;
   controls.enablePan = false;
   controls.minDistance = 0.45;
