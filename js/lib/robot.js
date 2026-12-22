@@ -18,6 +18,7 @@ export const HAND = {
   palm: [0.17, 0.03, 0.08],
   finger: [0.014, 0.075, 0.04],
   fingerY: -0.05, // finger centre below the palm centre
+  connector: { at: [0.045, 0.03, 0.025], size: [0.04, 0.03, 0.03] }, // cable connector on one side of the palm
 };
 const PALM_TO_TIP = -HAND.fingerY + HAND.finger[1] / 2; // palm centre down to the finger tips
 
@@ -28,7 +29,9 @@ export function gripper(metal, finger) {
   const left = new T.Mesh(new T.BoxGeometry(...HAND.finger), finger);
   const right = left.clone();
   left.position.y = right.position.y = HAND.fingerY;
-  g.add(palm, left, right);
+  const connector = new T.Mesh(new T.BoxGeometry(...HAND.connector.size), metal);
+  connector.position.set(...HAND.connector.at);
+  g.add(palm, left, right, connector);
   g.userData.open = (width) => {
     left.position.x = -width / 2 - HAND.finger[0] / 2;
     right.position.x = width / 2 + HAND.finger[0] / 2;
@@ -41,6 +44,12 @@ export function gripper(metal, finger) {
 // objectY is the object's centre height, h its height.
 export function graspHeight(objectY, h) {
   return objectY - 0.1 * h + PALM_TO_TIP;
+}
+
+// Palm height that keeps the finger tips `margin` above a surface at height topY.
+// Use it for any move over or past an object.
+export function clearHeight(topY, margin = 0.015) {
+  return topY + PALM_TO_TIP + margin;
 }
 
 export function arm(scene, base, metal, finger) {
