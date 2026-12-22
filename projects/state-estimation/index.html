@@ -46,6 +46,11 @@
         <div class="viewport">
           <canvas id="story-canvas" aria-label="3D view of a robot arm moving over the table while depth cameras watch"></canvas>
           <p class="readout" id="readout" aria-live="polite"></p>
+          <ul class="legend" aria-label="Legend">
+            <li><span class="sw line" style="border-color:var(--ink)"></span>tracked, and the cameras see it</li>
+            <li><span class="sw line" style="border-color:var(--marker)"></span>tracked from what the robot knows</li>
+            <li><span class="sw" style="background:transparent;border:1px dashed var(--muted)"></span>track lost</li>
+          </ul>
         </div>
         <div class="panel">
           <div class="body">
