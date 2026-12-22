@@ -46,22 +46,34 @@
         <div class="viewport">
           <canvas id="story-canvas" aria-label="3D view of a robot arm, a camera, and the camera's points drawn where the current guess puts them"></canvas>
           <p class="readout" id="readout" aria-live="polite"></p>
+          <ul class="legend" aria-label="Legend">
+            <li><span class="sw" style="background:var(--marker)"></span>what the camera sees of the gripper</li>
+            <li><span class="sw" style="background:var(--cloud-dim)"></span>what it sees of the table</li>
+            <li><span class="sw line" style="border-color:var(--marker)"></span>our guess of the camera</li>
+            <li><span class="sw line" style="border-color:var(--muted)"></span>the real camera, shown after solving</li>
+          </ul>
         </div>
         <div class="panel">
           <div class="body">
             <p class="mono">camera calibration</p>
-            <h2>Line up what the camera sees with what the robot knows</h2>
-            <p>The robot knows exactly where its gripper is, from its joint angles and its own 3D model. The camera sees the gripper as a cloud of points. If our guess of where the camera is was right, the two would line up.</p>
-            <p class="note">The yellow points are what the camera sees of the gripper, drawn where the current guess puts them. The grey points are the table. While the guess is off, the yellow points miss the gripper and the table looks tilted.</p>
+            <h2>Find the camera using the robot itself</h2>
+            <p>The robot knows where its gripper is. The camera sees the gripper as points. When our guess of where the camera is is right, the two line up.</p>
+            <ol class="steps">
+              <li id="step-collect">
+                <h3>Collect poses</h3>
+                <div class="row"><button class="btn" type="button" id="more">Move the arm to the next pose</button><span class="pips" id="pips"></span><span class="mono" id="count"></span></div>
+              </li>
+              <li id="step-solve">
+                <h3>Solve</h3>
+                <div class="row"><button class="btn" type="button" id="solve">Solve</button></div>
+              </li>
+            </ol>
+            <p class="note" id="next-hint"></p>
+            <p class="mono">results</p>
+            <ul class="results" id="results" aria-live="polite"></ul>
           </div>
-          <div class="controls">
-            <div class="poses"><span class="pips" id="pips"></span><span class="mono" id="count"></span></div>
-            <div class="row">
-              <button class="btn" type="button" id="more">Move the arm to a new pose</button>
-              <button class="btn primary" type="button" id="solve">Solve</button>
-              <button class="btn" type="button" id="reset">Start over</button>
-            </div>
-            <p class="mono small">the yellow camera is the guess. After solving, a grey one shows where the camera really is</p>
+          <div class="nav">
+            <button class="btn" type="button" id="reset">Start over</button>
           </div>
         </div>
       </div>
@@ -91,6 +103,7 @@
             <li><span class="mono">one view</span><p>From a single pose the camera only sees part of the gripper, so the answer can slide a little in some directions.</p></li>
             <li><span class="mono">more poses</span><p>Different arm poses pin the answer down from different sides. More poses, steadier result.</p></li>
             <li><span class="mono">matching</span><p>Each camera point has to be matched to the right part of the robot. Bad matches are thrown out each round.</p></li>
+            <li><span class="mono">robot error</span><p>The robot's own idea of where its hand is is off by a millimetre or two at each pose. One pose bakes that error in; many poses average it out.</p></li>
           </ul>
         </section>
 
